@@ -3,20 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portafolio — Camilo Carvallo</title>
+  <title>Camilo Carvallo — Portafolio Digital</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
-    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0; list-style: none; }
-    a { display: block; padding: 14px; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: #111; }
-    a:hover { border-color: #111; }
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #14171f;
+      --muted: #5a6270;
+      --line: #e2e6ed;
+      --accent: #0f4c81;
+      --accent-ink: #ffffff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 36px 20px 28px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -0.02em; }
+    .bio { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    main { padding: 28px 20px 64px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.25rem; }
+    .repo-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    .repo-link:hover { text-decoration: underline; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 4 / 3;
+      background: #e9edf3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .project-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .card-title { margin: 0; font-size: 0.98rem; word-break: break-word; }
+    .card-actions { margin-top: auto; display: flex; gap: 10px; font-size: 0.88rem; }
+    .card-actions button, .card-actions a {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .status { color: var(--muted); padding: 24px 0; }
+
+    /* Modal de vista previa */
+    dialog {
+      border: none;
+      border-radius: var(--radius);
+      padding: 0;
+      max-width: min(960px, 94vw);
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      background: var(--surface);
+    }
+    dialog::backdrop { background: rgba(10, 14, 22, 0.72); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head strong { font-size: 1rem; }
+    .modal-actions { display: flex; gap: 12px; align-items: center; }
+    .modal-body { padding: 16px; text-align: center; background: #101318; }
+    .modal-body img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 6px; }
+    .close-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <h1>Portafolio Digital</h1>
-  <p>Ingeniería en Diseño de Productos — USM</p>
-  <ul id="lista"></ul>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Ingeniería en Diseño de Productos · USM</p>
+      <h1>Camilo Carvallo — Portafolio Digital</h1>
+      <p class="bio">
+        Selección de proyectos, modelado 3D, dibujo técnico, gráfica y propuestas de diseño.
+        Haz clic en cualquier lámina para ampliar o abre la carpeta original en GitHub para archivos fuente.
+      </p>
+      <div class="filters" id="filters"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sectionTitle">Todos los trabajos</h2>
+        <a class="repo-link" id="folderRepoLink" href="https://github.com/CamiC-1127/Portafolio-Digital" target="_blank" rel="noopener noreferrer">
+          Ver repositorio completo en GitHub →
+        </a>
+      </div>
+      <div class="status" id="status">Cargando galería desde el repositorio...</div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </main>
+
+  <dialog id="lightbox">
+    <div class="modal-head">
+      <strong id="modalTitle">Vista previa</strong>
+      <div class="modal-actions">
+        <a class="repo-link" id="modalSourceLink" href="#" target="_blank" rel="noopener noreferrer">Abrir en GitHub</a>
+        <button class="close-btn" id="closeModal" type="button">Cerrar</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" src="" alt="" />
+    </div>
+  </dialog>
+
   <script>
-    const carpetas = [
+    const OWNER = "CamiC-1127";
+    const REPO = "Portafolio-Digital";
+    const BRANCH = "main";
+    const CARPETAS = [
       "Afiches",
       "Dibujo Técnico",
       "Diseño",
@@ -26,15 +195,174 @@
       "Proyecto Matriz para Plegadora de Metal",
       "Renders Modelos 3D"
     ];
-    const ul = document.getElementById("lista");
-    carpetas.forEach(c => {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = "./" + encodeURIComponent(c) + "/";
-      a.textContent = c;
-      li.appendChild(a);
-      ul.appendChild(li);
+    const IMG_EXT = /\.(png|jpe?g|webp|gif|svg)$/i;
+
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const titleEl = document.getElementById("sectionTitle");
+    const folderLinkEl = document.getElementById("folderRepoLink");
+    const dialog = document.getElementById("lightbox");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSourceLink = document.getElementById("modalSourceLink");
+
+    let allItems = [];
+    let activeFolder = "Todos";
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function rawUrl(path) {
+      return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(path)}`;
+    }
+
+    function treeUrl(path) {
+      return `https://github.com/${OWNER}/${REPO}/tree/${BRANCH}/${encodePath(path)}`;
+    }
+
+    function blobUrl(path) {
+      return `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encodePath(path)}`;
+    }
+
+    async function collectImages(folder, depth = 0) {
+      if (depth > 2) return [];
+      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(folder)}?ref=${BRANCH}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) return [];
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return [];
+
+      let items = [];
+      for (const entry of entries) {
+        if (entry.type === "file" && IMG_EXT.test(entry.name)) {
+          items.push({
+            folder,
+            name: entry.name,
+            path: entry.path
+          });
+        } else if (entry.type === "dir") {
+          const nested = await collectImages(entry.path, depth + 1);
+          items = items.concat(nested);
+        }
+      }
+      return items;
+    }
+
+    function renderFilters() {
+      const names = ["Todos", ...CARPETAS];
+      filtersEl.innerHTML = "";
+      names.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn" + (name === activeFolder ? " active" : "");
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          activeFolder = name;
+          renderFilters();
+          renderGrid();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function openPreview(item) {
+      modalTitle.textContent = `${item.folder} — ${item.name}`;
+      modalImg.src = rawUrl(item.path);
+      modalImg.alt = item.name;
+      modalSourceLink.href = blobUrl(item.path);
+      dialog.showModal();
+    }
+
+    function renderGrid() {
+      const filtered = activeFolder === "Todos"
+        ? allItems
+        : allItems.filter(i => i.folder === activeFolder);
+
+      titleEl.textContent = activeFolder === "Todos"
+        ? `Todos los trabajos (${filtered.length})`
+        : `${activeFolder} (${filtered.length})`;
+
+      folderLinkEl.href = activeFolder === "Todos"
+        ? `https://github.com/${OWNER}/${REPO}`
+        : treeUrl(activeFolder);
+      folderLinkEl.textContent = activeFolder === "Todos"
+        ? "Ver repositorio completo en GitHub →"
+        : `Abrir "${activeFolder}" en GitHub →`;
+
+      gridEl.innerHTML = "";
+
+      if (activeFolder !== "Todos" && filtered.length === 0) {
+        statusEl.textContent = "Esta carpeta no tiene imágenes visibles o contiene solo archivos PDF/CAD/editables.";
+        statusEl.style.display = "block";
+        return;
+      }
+
+      if (allItems.length === 0) {
+        statusEl.textContent = "No se pudieron cargar imágenes automáticamente (revisa el límite de la API o si hay archivos en formato imagen).";
+        statusEl.style.display = "block";
+        return;
+      }
+
+      statusEl.style.display = "none";
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.src = rawUrl(item.path);
+        img.alt = item.name;
+        thumb.appendChild(img);
+        thumb.addEventListener("click", () => openPreview(item));
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const tag = document.createElement("span");
+        tag.className = "project-tag";
+        tag.textContent = item.folder;
+
+        const h3 = document.createElement("h3");
+        h3.className = "card-title";
+        h3.textContent = item.name.replace(/\.[^.]+$/, "");
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const previewBtn = document.createElement("button");
+        previewBtn.type = "button";
+        previewBtn.textContent = "Ampliar";
+        previewBtn.addEventListener("click", () => openPreview(item));
+
+        const ghLink = document.createElement("a");
+        ghLink.href = blobUrl(item.path);
+        ghLink.target = "_blank";
+        ghLink.rel = "noopener noreferrer";
+        ghLink.textContent = "Archivo en GitHub";
+
+        actions.append(previewBtn, ghLink);
+        body.append(tag, h3, actions);
+        card.append(thumb, body);
+        gridEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", e => {
+      if (e.target === dialog) dialog.close();
     });
+
+    (async function init() {
+      renderFilters();
+      const results = await Promise.all(CARPETAS.map(c => collectImages(c)));
+      allItems = results.flat();
+      renderGrid();
+    })();
   </script>
 </body>
 </html>
