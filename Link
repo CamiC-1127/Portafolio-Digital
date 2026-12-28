@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portafolio — Camilo Carvallo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
+    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+    a { display: block; padding: 14px; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: #111; }
+    a:hover { border-color: #111; }
+  </style>
+</head>
+<body>
+  <h1>Portafolio Digital</h1>
+  <p>Ingeniería en Diseño de Productos — USM</p>
+  <ul id="lista"></ul>
+  <script>
+    const carpetas = [
+      "Afiches",
+      "Dibujo Técnico",
+      "Diseño",
+      "Propuesta Transporte Rollo de",
+      "Proyecto Alaric",
+      "Proyecto Joy Bridge",
+      "Proyecto Matriz para Plegadora de Metal",
+      "Renders Modelos 3D"
+    ];
+    const ul = document.getElementById("lista");
+    carpetas.forEach(c => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "./" + encodeURIComponent(c) + "/";
+      a.textContent = c;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  </script>
+</body>
+</html>
