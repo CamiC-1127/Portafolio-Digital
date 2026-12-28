@@ -272,19 +272,33 @@
 
     function openPreview(item) {
       modalTitle.textContent = `${item.folder} — ${item.name}`;
-      modalSourceLink.href = blobUrl(item.path);
-      modalBody.innerHTML = "";
-      if (item.isPdf) {
-        const iframe = document.createElement("iframe");
-        iframe.src = `${rawUrl(item.path)}#view=FitH`;
-        modalBody.appendChild(iframe);
-      } else {
-        const img = document.createElement("img");
-        img.src = rawUrl(item.path);
-        img.alt = item.name;
-        modalBody.appendChild(img);
-      }
-      dialog.showModal();
+  modalSourceLink.href = blobUrl(item.path);
+  modalBody.innerHTML = "";
+
+  if (item.isPdf) {
+    const fileUrl = rawUrl(item.path);
+    const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(fileUrl)}`;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = viewerUrl;
+    iframe.loading = "lazy";
+    modalBody.appendChild(iframe);
+
+    const note = document.createElement("div");
+    note.style.cssText = "margin-top:10px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:0.9rem;";
+    note.innerHTML = `
+      <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" style="color:#9ec5ff;">Abrir PDF directo</a>
+      <a href="${blobUrl(item.path)}" target="_blank" rel="noopener noreferrer" style="color:#9ec5ff;">Ver en GitHub</a>
+    `;
+    modalBody.appendChild(note);
+  } else {
+    const img = document.createElement("img");
+    img.src = rawUrl(item.path);
+    img.alt = item.name;
+    modalBody.appendChild(img);
+  }
+
+  dialog.showModal();
     }
 
     function renderGrid() {
