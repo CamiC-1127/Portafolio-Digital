@@ -29,12 +29,7 @@
       padding: 36px 20px 28px;
     }
     .wrap { max-width: 1120px; margin: 0 auto; }
-    .eyebrow {
-      font-size: 0.85rem;
-      color: var(--accent);
-      font-weight: 600;
-      margin: 0 0 6px;
-    }
+    .eyebrow { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
     h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -0.02em; }
     .bio { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -47,11 +42,7 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .filter-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
+    .filter-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     main { padding: 28px 20px 64px; }
     .section-head {
       display: flex;
@@ -64,11 +55,7 @@
     .section-head h2 { margin: 0; font-size: 1.25rem; }
     .repo-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
     .repo-link:hover { text-decoration: underline; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 16px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -85,13 +72,23 @@
       justify-content: center;
       overflow: hidden;
       cursor: pointer;
+      position: relative;
     }
-    .thumb img {
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pdf-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      display: block;
+      background: #eef2f7;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.1rem;
     }
+    .pdf-badge small { font-size: 0.78rem; color: var(--muted); font-weight: 600; padding: 0 12px; text-align: center; }
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .project-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .card-title { margin: 0; font-size: 0.98rem; word-break: break-word; }
@@ -108,13 +105,11 @@
       font-size: inherit;
     }
     .status { color: var(--muted); padding: 24px 0; }
-
-    /* Modal de vista previa */
     dialog {
       border: none;
       border-radius: var(--radius);
       padding: 0;
-      max-width: min(960px, 94vw);
+      max-width: min(980px, 95vw);
       width: 100%;
       box-shadow: 0 24px 60px rgba(0,0,0,0.28);
       background: var(--surface);
@@ -131,7 +126,8 @@
     .modal-head strong { font-size: 1rem; }
     .modal-actions { display: flex; gap: 12px; align-items: center; }
     .modal-body { padding: 16px; text-align: center; background: #101318; }
-    .modal-body img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 6px; }
+    .modal-body img { max-width: 100%; max-height: 74vh; object-fit: contain; border-radius: 6px; }
+    .modal-body iframe { width: 100%; height: 74vh; border: 0; border-radius: 6px; background: #ffffff; }
     .close-btn {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -149,7 +145,7 @@
       <h1>Camilo Carvallo — Portafolio Digital</h1>
       <p class="bio">
         Selección de proyectos, modelado 3D, dibujo técnico, gráfica y propuestas de diseño.
-        Haz clic en cualquier lámina para ampliar o abre la carpeta original en GitHub para archivos fuente.
+        Haz clic en cualquier lámina o PDF para ampliar, o abre el archivo en GitHub para descargar.
       </p>
       <div class="filters" id="filters"></div>
     </div>
@@ -176,9 +172,7 @@
         <button class="close-btn" id="closeModal" type="button">Cerrar</button>
       </div>
     </div>
-    <div class="modal-body">
-      <img id="modalImg" src="" alt="" />
-    </div>
+    <div class="modal-body" id="modalBody"></div>
   </dialog>
 
   <script>
@@ -195,7 +189,8 @@
       "Proyecto Matriz para Plegadora de Metal",
       "Renders Modelos 3D"
     ];
-    const IMG_EXT = /\.(png|jpe?g|webp|gif|svg)$/i;
+    const MEDIA_EXT = /\.(png|jpe?g|webp|gif|svg|pdf)$/i;
+    const IS_PDF = /\.pdf$/i;
 
     const filtersEl = document.getElementById("filters");
     const gridEl = document.getElementById("grid");
@@ -203,7 +198,7 @@
     const titleEl = document.getElementById("sectionTitle");
     const folderLinkEl = document.getElementById("folderRepoLink");
     const dialog = document.getElementById("lightbox");
-    const modalImg = document.getElementById("modalImg");
+    const modalBody = document.getElementById("modalBody");
     const modalTitle = document.getElementById("modalTitle");
     const modalSourceLink = document.getElementById("modalSourceLink");
 
@@ -213,45 +208,53 @@
     function encodePath(path) {
       return path.split("/").map(encodeURIComponent).join("/");
     }
-
     function rawUrl(path) {
       return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(path)}`;
     }
-
     function treeUrl(path) {
       return `https://github.com/${OWNER}/${REPO}/tree/${BRANCH}/${encodePath(path)}`;
     }
-
     function blobUrl(path) {
       return `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encodePath(path)}`;
     }
 
-    async function collectImages(folder, depth = 0) {
-      if (depth > 2) return [];
-      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(folder)}?ref=${BRANCH}`;
-      const res = await fetch(apiUrl);
+    async function collectFromTree() {
+      const url = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data.tree)) return null;
+
+      return data.tree
+        .filter(n => n.type === "blob" && MEDIA_EXT.test(n.path))
+        .map(n => {
+          const parts = n.path.split("/");
+          const folder = parts.length > 1 ? parts[0] : "Raíz";
+          const name = parts[parts.length - 1];
+          return { folder, name, path: n.path, isPdf: IS_PDF.test(name) };
+        });
+    }
+
+    async function collectByFolder(folder, depth = 0) {
+      if (depth > 5) return [];
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(folder)}?ref=${BRANCH}`);
       if (!res.ok) return [];
       const entries = await res.json();
       if (!Array.isArray(entries)) return [];
-
       let items = [];
-      for (const entry of entries) {
-        if (entry.type === "file" && IMG_EXT.test(entry.name)) {
-          items.push({
-            folder,
-            name: entry.name,
-            path: entry.path
-          });
-        } else if (entry.type === "dir") {
-          const nested = await collectImages(entry.path, depth + 1);
-          items = items.concat(nested);
+      for (const e of entries) {
+        if (e.type === "file" && MEDIA_EXT.test(e.name)) {
+          items.push({ folder, name: e.name, path: e.path, isPdf: IS_PDF.test(e.name) });
+        } else if (e.type === "dir") {
+          items = items.concat(await collectByFolder(e.path, depth + 1));
         }
       }
       return items;
     }
 
     function renderFilters() {
-      const names = ["Todos", ...CARPETAS];
+      const extraFolders = [...new Set(allItems.map(i => i.folder).filter(f => !CARPETAS.includes(f) && f !== "Raíz"))];
+      const names = ["Todos", ...CARPETAS, ...extraFolders];
       filtersEl.innerHTML = "";
       names.forEach(name => {
         const btn = document.createElement("button");
@@ -269,9 +272,18 @@
 
     function openPreview(item) {
       modalTitle.textContent = `${item.folder} — ${item.name}`;
-      modalImg.src = rawUrl(item.path);
-      modalImg.alt = item.name;
       modalSourceLink.href = blobUrl(item.path);
+      modalBody.innerHTML = "";
+      if (item.isPdf) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `${rawUrl(item.path)}#view=FitH`;
+        modalBody.appendChild(iframe);
+      } else {
+        const img = document.createElement("img");
+        img.src = rawUrl(item.path);
+        img.alt = item.name;
+        modalBody.appendChild(img);
+      }
       dialog.showModal();
     }
 
@@ -293,14 +305,10 @@
 
       gridEl.innerHTML = "";
 
-      if (activeFolder !== "Todos" && filtered.length === 0) {
-        statusEl.textContent = "Esta carpeta no tiene imágenes visibles o contiene solo archivos PDF/CAD/editables.";
-        statusEl.style.display = "block";
-        return;
-      }
-
-      if (allItems.length === 0) {
-        statusEl.textContent = "No se pudieron cargar imágenes automáticamente (revisa el límite de la API o si hay archivos en formato imagen).";
+      if (filtered.length === 0) {
+        statusEl.textContent = allItems.length === 0
+          ? "No se pudieron cargar archivos desde la API de GitHub (intenta recargar en unos minutos)."
+          : "No hay PNG, JPG, WEBP o PDF en esta carpeta.";
         statusEl.style.display = "block";
         return;
       }
@@ -313,11 +321,18 @@
 
         const thumb = document.createElement("div");
         thumb.className = "thumb";
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        img.src = rawUrl(item.path);
-        img.alt = item.name;
-        thumb.appendChild(img);
+        if (item.isPdf) {
+          const badge = document.createElement("div");
+          badge.className = "pdf-badge";
+          badge.innerHTML = `<span>PDF</span><small>${item.name}</small>`;
+          thumb.appendChild(badge);
+        } else {
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.src = rawUrl(item.path);
+          img.alt = item.name;
+          thumb.appendChild(img);
+        }
         thumb.addEventListener("click", () => openPreview(item));
 
         const body = document.createElement("div");
@@ -325,7 +340,7 @@
 
         const tag = document.createElement("span");
         tag.className = "project-tag";
-        tag.textContent = item.folder;
+        tag.textContent = item.isPdf ? `${item.folder} · PDF` : item.folder;
 
         const h3 = document.createElement("h3");
         h3.className = "card-title";
@@ -336,14 +351,14 @@
 
         const previewBtn = document.createElement("button");
         previewBtn.type = "button";
-        previewBtn.textContent = "Ampliar";
+        previewBtn.textContent = item.isPdf ? "Leer PDF" : "Ampliar";
         previewBtn.addEventListener("click", () => openPreview(item));
 
         const ghLink = document.createElement("a");
         ghLink.href = blobUrl(item.path);
         ghLink.target = "_blank";
         ghLink.rel = "noopener noreferrer";
-        ghLink.textContent = "Archivo en GitHub";
+        ghLink.textContent = "Abrir en GitHub";
 
         actions.append(previewBtn, ghLink);
         body.append(tag, h3, actions);
@@ -352,15 +367,26 @@
       });
     }
 
-    document.getElementById("closeModal").addEventListener("click", () => dialog.close());
+    document.getElementById("closeModal").addEventListener("click", () => {
+      modalBody.innerHTML = "";
+      dialog.close();
+    });
     dialog.addEventListener("click", e => {
-      if (e.target === dialog) dialog.close();
+      if (e.target === dialog) {
+        modalBody.innerHTML = "";
+        dialog.close();
+      }
     });
 
     (async function init() {
       renderFilters();
-      const results = await Promise.all(CARPETAS.map(c => collectImages(c)));
-      allItems = results.flat();
+      let items = await collectFromTree();
+      if (!items || items.length === 0) {
+        const fallback = await Promise.all(CARPETAS.map(c => collectByFolder(c)));
+        items = fallback.flat();
+      }
+      allItems = items;
+      renderFilters();
       renderGrid();
     })();
   </script>
